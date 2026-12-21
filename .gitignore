@@ -1,0 +1,14 @@
+node_modules/
+dist/
+tmp/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+.DS_Store
+
+# Workstation configuration and local planning originals.
+.mcp.json
+Client_Meeting_Operations_MCP_Blueprint.pdf
+mcpproject.excalidraw

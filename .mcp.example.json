@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agora": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/agora-mcp/dist/server.js"],
+      "tools": ["get_meeting_transcript"]
+    }
+  }
+}

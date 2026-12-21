@@ -1,0 +1,31 @@
+{
+  "meeting_id": "northstar-001",
+  "client_id": "northstar-goods",
+  "title": "Northstar Goods client meeting",
+  "started_at": "2026-12-21T10:00:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "source": "synthetic_fixture",
+  "source_revision": "1",
+  "segments": [
+    {
+      "segment_id": "s01",
+      "speaker": "Raj",
+      "text": "I will send the revised forecast by 24 December."
+    },
+    {
+      "segment_id": "s02",
+      "speaker": "Sam",
+      "text": "I will review the campaign budget, but we have not agreed on a deadline."
+    },
+    {
+      "segment_id": "s03",
+      "speaker": "Alex",
+      "text": "The landing-page update is already in the tracker as TASK-014."
+    },
+    {
+      "segment_id": "s04",
+      "speaker": "Raj",
+      "text": "Let us discuss whether we need another dashboard next month."
+    }
+  ]
+}

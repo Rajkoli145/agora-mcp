@@ -1,0 +1,29 @@
+{
+  "name": "agora-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agora: from meetings to action. An MCP server for evidence-linked meeting transcripts.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rajkoli145/agora-mcp.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "node src/server.ts",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "demo": "npm run build && node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "5.9.3"
+  }
+}
