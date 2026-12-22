@@ -14,13 +14,31 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "node src/server.ts",
+    "dev": "npm run build && node dist/server.js",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "demo": "npm run build && node scripts/demo.mjs"
+    "demo": "npm run build && node scripts/demo.mjs",
+    "check:sheets": "npm run build && node scripts/check-sheets.mjs",
+    "check:preview": "npm run build && node scripts/check-preview.mjs",
+    "approve": "npm run build && node scripts/approve-preview.mjs",
+    "commit": "npm run build && node scripts/commit-preview.mjs",
+    "check:digest": "npm run build && node scripts/slack-digest.mjs preview",
+    "approve:digest": "npm run build && node scripts/approve-digest.mjs",
+    "post:digest": "npm run build && node scripts/slack-digest.mjs post",
+    "demo:recovery": "npm run build && node scripts/demo-recovery.mjs",
+    "check:clean": "node scripts/check-clean-install.mjs",
+    "check": "npm test && node scripts/demo.mjs && node scripts/demo-recovery.mjs && node scripts/demo-customer.mjs",
+    "status": "npm run build && node scripts/operation-status.mjs",
+    "backup": "npm run build && node scripts/backup-state.mjs",
+    "import:transcript": "npm run build && node scripts/import-transcript.mjs",
+    "doctor": "npm run build && node scripts/doctor.mjs",
+    "revoke": "npm run build && node scripts/revoke-approval.mjs",
+    "demo:customer": "npm run build && node scripts/demo-customer.mjs",
+    "ops:report": "npm run build && node scripts/operations-report.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "google-auth-library": "9.15.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

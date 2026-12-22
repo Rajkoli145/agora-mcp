@@ -1,0 +1,14 @@
+{
+  "meeting_id": "planning-001",
+  "client_id": "example-company",
+  "title": "Fictional customer export for import testing",
+  "started_at": "2026-12-22T09:00:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "source_name": "Fictional export example; replace with authorized customer data",
+  "segments": [
+    { "segment_id": "s01", "speaker": "Raj", "text": "I will send the revised forecast by 24 December." },
+    { "segment_id": "s02", "speaker": "Sam", "text": "I will review the campaign budget, but we have not agreed on a deadline." },
+    { "segment_id": "s03", "speaker": "Alex", "text": "The landing-page update is already in the tracker as TASK-014." },
+    { "segment_id": "s04", "speaker": "Raj", "text": "Let us discuss whether we need another dashboard next month." }
+  ]
+}

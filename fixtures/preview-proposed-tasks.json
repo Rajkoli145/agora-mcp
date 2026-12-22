@@ -1,0 +1,23 @@
+[
+  {
+    "title": "Send the revised forecast",
+    "owner": "Raj",
+    "due_date": "2026-12-24",
+    "evidence": [{ "segment_id": "s01", "quote": "I will send the revised forecast by 24 December." }],
+    "existing_task_id": null
+  },
+  {
+    "title": "Review the campaign budget",
+    "owner": "Sam",
+    "due_date": null,
+    "evidence": [{ "segment_id": "s02", "quote": "I will review the campaign budget, but we have not agreed on a deadline." }],
+    "existing_task_id": null
+  },
+  {
+    "title": "Update landing page",
+    "owner": "Alex",
+    "due_date": null,
+    "evidence": [{ "segment_id": "s03", "quote": "The landing-page update is already in the tracker as TASK-014." }],
+    "existing_task_id": "TASK-014"
+  }
+]

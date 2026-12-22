@@ -3,8 +3,21 @@
     "agora": {
       "type": "stdio",
       "command": "node",
-      "args": ["/absolute/path/to/agora-mcp/dist/server.js"],
-      "tools": ["get_meeting_transcript"]
+      "args": [
+        "/absolute/path/to/agora-mcp/dist/server.js"
+      ],
+      "tools": [
+        "get_meeting_transcript",
+        "list_client_deliverables",
+        "preview_deliverable_updates",
+        "get_deliverable_preview",
+        "commit_deliverable_updates",
+        "get_operation_status",
+        "preview_meeting_digest",
+        "get_meeting_digest",
+        "post_meeting_digest",
+        "list_meetings"
+      ]
     }
   }
 }

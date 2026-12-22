@@ -1,58 +1,50 @@
 import { readFile } from 'node:fs/promises';
-import { z } from 'zod';
-
-export const meetingIdSchema = z.string().min(1).max(80)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use a meeting ID such as northstar-001.');
-
-export const transcriptSchema = z.strictObject({
-  meeting_id: meetingIdSchema,
-  client_id: z.string().min(1),
-  title: z.string().min(1),
-  started_at: z.iso.datetime({ offset: true }),
-  timezone: z.string().refine((value) => {
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
-  }, 'Expected a valid timezone.'),
-  source: z.literal('synthetic_fixture'),
-  source_revision: z.string().min(1),
-  segments: z.array(z.strictObject({
-    segment_id: z.string().min(1),
-    speaker: z.string().min(1),
-    text: z.string().min(1),
-  })).min(1),
-}).refine((meeting) => new Set(meeting.segments.map((s) => s.segment_id)).size === meeting.segments.length,
-  'Transcript segment IDs must be unique.');
-
-export type MeetingTranscript = z.infer<typeof transcriptSchema>;
-
-// Resolve relative to this module, so host processes can start in any directory.
-const meetingFiles: Record<string, URL> = {
-  'northstar-001': new URL('../fixtures/meetings/northstar-001.json', import.meta.url),
-};
+import { transcriptSchema, meetingIdSchema } from './transcript-contracts.ts';
+import type { MeetingTranscript } from './transcript-contracts.ts';
+import { MeetingRegistry, meetingSummary } from './meeting-registry.ts';
+import { stateDatabasePath } from './config.ts';
+import { PreviewError } from './errors.ts';
+export { transcriptSchema, meetingIdSchema } from './transcript-contracts.ts';
+export type { MeetingTranscript } from './transcript-contracts.ts';
 
 export class TranscriptError extends Error {
-  constructor(public readonly code: 'MEETING_NOT_FOUND' | 'TRANSCRIPT_UNAVAILABLE', message: string) {
-    super(message);
-  }
+  constructor(public readonly code: 'MEETING_NOT_FOUND' | 'TRANSCRIPT_UNAVAILABLE', message: string) { super(message); }
 }
-
-export async function getMeetingTranscript(meetingId: string): Promise<MeetingTranscript> {
+function fixtureEnabled(env: NodeJS.ProcessEnv): boolean {
+  return (env.AGORA_CLIENT_ID?.trim() || 'northstar-goods') === 'northstar-goods' && env.AGORA_INCLUDE_DEMO_FIXTURES !== 'false';
+}
+async function fixture(): Promise<MeetingTranscript> {
+  try { return transcriptSchema.parse(JSON.parse(await readFile(new URL('../fixtures/meetings/northstar-001.json', import.meta.url), 'utf8'))); }
+  catch { throw new TranscriptError('TRANSCRIPT_UNAVAILABLE', 'The configured sample transcript could not be read or validated.'); }
+}
+export async function getMeetingTranscript(meetingId: string, env: NodeJS.ProcessEnv = process.env): Promise<MeetingTranscript> {
   const id = meetingIdSchema.parse(meetingId);
-  // IDs select configured sources; callers cannot submit arbitrary file paths.
-  const file = Object.hasOwn(meetingFiles, id) ? meetingFiles[id] : undefined;
-  if (!file) {
-    throw new TranscriptError('MEETING_NOT_FOUND', `Meeting '${id}' was not found. Available meeting: northstar-001.`);
-  }
-
+  if (id === 'northstar-001' && fixtureEnabled(env)) return fixture();
+  const registry = new MeetingRegistry(stateDatabasePath(env));
   try {
-    const transcript = transcriptSchema.parse(JSON.parse(await readFile(file, 'utf8')));
-    if (transcript.meeting_id !== id) throw new Error('Fixture meeting ID mismatch.');
-    return transcript;
-  } catch {
-    throw new TranscriptError('TRANSCRIPT_UNAVAILABLE', 'The configured sample transcript could not be read or validated.');
+    const meeting = registry.get(id, env.AGORA_CLIENT_ID?.trim() || 'northstar-goods');
+    if (!meeting) throw new TranscriptError('MEETING_NOT_FOUND', 'Meeting was not found for the configured client. Use list_meetings.');
+    return meeting;
+  } finally { registry.close(); }
+}
+export async function listMeetings(clientId: string, offset: number, limit: number, env: NodeJS.ProcessEnv = process.env) {
+  if (clientId !== (env.AGORA_CLIENT_ID?.trim() || 'northstar-goods')) throw new PreviewError('CLIENT_NOT_CONFIGURED', 'The requested client is not configured.');
+  const demo = fixtureEnabled(env) ? [meetingSummary(await fixture())] : [];
+  const registry = new MeetingRegistry(stateDatabasePath(env));
+  try {
+    const prefix = offset === 0 ? demo : [];
+    const meetings = [...prefix, ...registry.list(clientId, Math.max(0, offset - demo.length), Math.max(0, limit - prefix.length))];
+    const total = registry.count(clientId) + demo.length;
+    return { client_id: clientId, meetings, next_offset: offset + meetings.length < total ? offset + meetings.length : null };
+  } finally { registry.close(); }
+}
+export function transcriptPage(transcript: MeetingTranscript, offset: number, limit: number) {
+  const segments = [];
+  let characters = 0;
+  for (const segment of transcript.segments.slice(offset, offset + limit)) {
+    if (characters + segment.text.length > 50000 && segments.length) break;
+    segments.push(segment); characters += segment.text.length;
   }
+  return { ...transcript, segments, pagination: { offset, total_segments: transcript.segments.length,
+    next_offset: offset + segments.length < transcript.segments.length ? offset + segments.length : null } };
 }

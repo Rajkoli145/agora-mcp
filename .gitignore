@@ -6,6 +6,9 @@ tmp/
 !.env.example
 *.sqlite
 *.sqlite-*
+credentials/
+data/
+*service-account*.json
 .DS_Store
 
 # Workstation configuration and local planning originals.
